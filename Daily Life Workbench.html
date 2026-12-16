@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0E4;--bg-soft:#E5E9D6;--card:#FBFAF3;--ink:#232A1E;--ink-soft:#5B6350;--border:#D9D6C2;
+  --sidebar:#1E2A19;--sidebar-hi:#2A3A22;--sidebar-text:#CFD6BC;--gold:#C9A227;--berry:#B5483E;--teal:#5C7A6B;
+  --shadow:0 2px 10px rgba(30,42,25,0.08);--radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:'Work Sans',sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
+
+.sidebar{width:244px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-text);display:flex;flex-direction:column;padding:26px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px 6px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:18px;}
+.brand svg{width:30px;height:30px;flex-shrink:0;}
+.brand-fields{flex:1;min-width:0;}
+.brand .brand-input{
+  width:100%;background:transparent;border:1px dashed transparent;border-radius:6px;
+  font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:#F3F1E4;padding:3px 5px;margin-left:-5px;outline:none;
+}
+.brand .brand-input:hover{border-color:rgba(255,255,255,0.25);}
+.brand .brand-input:focus{border-color:var(--gold);background:rgba(255,255,255,0.06);}
+.brand-hint{font-size:10.5px;color:#9FA98B;margin-top:2px;letter-spacing:0.3px;}
+
+nav{display:flex;flex-direction:column;gap:3px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14.5px;color:var(--sidebar-text);transition:background .15s ease;user-select:none;}
+.nav-item:hover{background:var(--sidebar-hi);}
+.nav-item.active{background:var(--gold);color:#242000;font-weight:600;}
+.nav-icon{width:18px;text-align:center;font-size:15px;}
+
+.cur-box{padding:12px 6px 0 6px;margin-bottom:6px;}
+.cur-box label{color:#9FA98B;font-size:11px;letter-spacing:0.4px;}
+.cur-box select,.cur-box input{background:var(--sidebar-hi);color:#F3F1E4;border:1px solid rgba(255,255,255,0.15);padding:0 9px;height:34px;line-height:1.2;font-size:12.5px;}
+.cur-box option{color:#232A1E;background:#fff;}
+.cur-box input{margin-top:6px;display:none;}
+.cur-box input.show{display:block;}
+.theme-box{padding:12px 6px 0 6px;margin-bottom:6px;}
+.theme-box label{color:#9FA98B;font-size:11px;letter-spacing:0.4px;}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;}
+.swatch{aspect-ratio:1;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:transform .12s ease;box-shadow:0 0 0 1px rgba(255,255,255,0.12);}
+.swatch:hover{transform:scale(1.07);}
+.swatch.active{border-color:var(--gold);}
+body:not([data-theme="plain"]) .page-head{background:rgba(251,250,243,.92);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);}
+.vine-box{margin-top:16px;padding:14px 12px;border-top:1px solid rgba(255,255,255,0.08);}
+.vine-label{font-size:11px;color:#9FA98B;margin-bottom:8px;letter-spacing:0.4px;}
+.vine-leaves{display:flex;gap:5px;flex-wrap:wrap;}
+.vine-leaves svg{width:16px;height:16px;}
+
+.main{flex:1;padding:34px 40px;max-width:980px;}
+.panel{display:none;animation:fadeIn .25s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.page-head{margin-bottom:26px;}
+.page-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--teal);text-transform:uppercase;}
+.page-title{font-family:'Fraunces',serif;font-size:30px;font-weight:600;margin:4px 0 0 0;}
+.page-desc{color:var(--ink-soft);font-size:13.5px;margin-top:6px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow);}
+.card h3{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr;}}
+@media(max-width:700px){body{flex-direction:column;}.sidebar{width:100%;height:auto;position:static;}nav{flex-direction:row;flex-wrap:wrap;}.main{padding:22px 18px;}}
+
+input[type=text],input[type=number],textarea,select{width:100%;font-family:'Work Sans',sans-serif;font-size:13.5px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink);outline:none;}
+input:focus,textarea:focus,select:focus{border-color:var(--teal);}
+textarea{resize:vertical;min-height:64px;}
+label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:5px;font-weight:500;}
+.field{margin-bottom:12px;}
+
+button{font-family:'Work Sans',sans-serif;font-weight:600;font-size:13px;padding:9px 16px;border-radius:8px;border:none;cursor:pointer;white-space:nowrap;transition:transform .1s ease,opacity .15s ease;}
+button:active{transform:scale(0.97);}
+.btn-primary{background:var(--ink);color:#F3F1E4;}
+.btn-primary:hover{opacity:0.88;}
+.btn-gold{background:var(--gold);color:#2A2200;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--ink);}
+.btn-outline:hover{background:var(--bg-soft);}
+.btn-sm{padding:5px 10px;font-size:11.5px;}
+
+.row{display:flex;gap:10px;align-items:center;}
+.row.wrap{flex-wrap:wrap;}
+.tag{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--ink-soft);background:#fff;}
+.tag.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+.tag.gold{background:var(--gold);color:#2A2200;border-color:var(--gold);}
+
+.list-item{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.list-item:last-child{border-bottom:none;}
+.list-item.done .item-text{text-decoration:line-through;color:var(--ink-soft);}
+.checkbox{width:19px;height:19px;border-radius:6px;border:2px solid var(--teal);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.checkbox.checked{background:var(--teal);}
+.checkbox.checked::after{content:'✓';color:#fff;font-size:12px;font-weight:700;}
+.item-text{flex:1;font-size:13.5px;line-height:1.5;}
+.item-meta{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.icon-btn{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:14px;padding:2px 4px;}
+.icon-btn:hover{color:var(--berry);}
+
+.progress-track{width:100%;height:9px;background:var(--bg-soft);border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px;transition:width .4s ease;}
+
+.week-bars{display:flex;gap:8px;align-items:flex-end;height:110px;margin-top:10px;}
+.week-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%;}
+.week-bar{width:100%;background:var(--bg-soft);border-radius:5px 5px 0 0;position:relative;overflow:hidden;min-height:4px;}
+.week-bar-fill{position:absolute;bottom:0;left:0;width:100%;background:var(--teal);}
+.week-bar-label{font-size:10.5px;color:var(--ink-soft);}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:11px;color:var(--ink-soft);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);}
+td{padding:8px;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+
+.stat-row{display:flex;gap:14px;flex-wrap:wrap;}
+.stat-box{flex:1;min-width:110px;background:var(--bg-soft);border-radius:10px;padding:12px 14px;}
+.stat-num{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+.stat-label{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.empty-hint{color:var(--ink-soft);font-size:12.5px;font-style:italic;padding:8px 4px;}
+.sub-card{margin-bottom:10px;padding:14px 16px;box-shadow:none;background:var(--bg-soft);}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#F3F1E4;padding:11px 22px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.warn-banner{background:#FBEFED;border:1px solid #E9C9C4;color:var(--berry);padding:10px 14px;border-radius:10px;font-size:12.5px;margin-bottom:14px;}
+</style>
+</head>
+<body data-theme="plain">
+
+<div class="sidebar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C7 2 3 6 3 12c0 5 4 9 9 10 5-1 9-5 9-10 0-6-4-10-9-10z" fill="#3F5A34"/><path d="M12 4v16M12 4c-3 3-5 6-5 9M12 4c3 3 5 6 5 9" stroke="#CFE0B8" stroke-width="1" stroke-linecap="round"/></svg>
+    <div class="brand-fields">
+      <input class="brand-input" id="brandName" type="text" maxlength="28" value="My Life Workbench" spellcheck="false" aria-label="Workbench name">
+      <div class="brand-hint">✎ Click the name to rename</div>
+    </div>
+  </div>
+
+  <nav id="nav">
+    <div class="nav-item active" data-sec="plan"><span class="nav-icon">📋</span>Daily Plan</div>
+    <div class="nav-item" data-sec="ideas"><span class="nav-icon">💡</span>Content Ideas</div>
+    <div class="nav-item" data-sec="review"><span class="nav-icon">📊</span>Content Review</div>
+    <div class="nav-item" data-sec="notes"><span class="nav-icon">📝</span>Notes</div>
+    <div class="nav-item" data-sec="english"><span class="nav-icon">🌍</span>English Study</div>
+    <div class="nav-item" data-sec="fitness"><span class="nav-icon">💪</span>Fitness Log</div>
+    <div class="nav-item" data-sec="savings"><span class="nav-icon">💰</span>Savings Plan</div>
+    <div class="nav-item" data-sec="ledger"><span class="nav-icon">🧾</span>Daily Ledger</div>
+  </nav>
+
+  <div class="theme-box">
+    <label>Background · <span id="themeName">Plain Sage</span></label>
+    <div class="swatches" id="themeSwatches"></div>
+  </div>
+
+  <div class="cur-box">
+    <label for="curSelect">Currency</label>
+    <select id="curSelect"></select>
+    <input type="text" id="curCustom" maxlength="5" placeholder="Your symbol, e.g. RM">
+  </div>
+
+  <div class="vine-box">
+    <div class="vine-label">Active today · <span id="vineCount">0</span>/8</div>
+    <div class="vine-leaves" id="vineLeaves"></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Daily Plan -->
+  <section class="panel active" id="sec-plan">
+    <div class="page-head">
+      <div class="page-eyebrow">Daily Plan</div>
+      <h1 class="page-title">Daily Plan</h1>
+      <p class="page-desc">Today's to-dos. Check them off one by one.</p>
+    </div>
+    <div class="card">
+      <h3>✅ To-do list</h3>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="planInput" placeholder="Add something to do today…">
+        <button class="btn-primary" onclick="addTodo()">Add</button>
+      </div>
+      <div id="planList"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>📈 Weekly completion rate</h3>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+      <div class="card">
+        <h3>💾 Backup &amp; restore</h3>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:0;">Save everything to a file, or load a backup on another device.</p>
+        <div class="row wrap">
+          <button class="btn-gold" onclick="exportData()">Export data</button>
+          <button class="btn-outline" onclick="document.getElementById('importFile').click()">Import data</button>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section class="panel" id="sec-ideas">
+    <div class="page-head">
+      <div class="page-eyebrow">Content Ideas</div>
+      <h1 class="page-title">Daily Content Ideas</h1>
+      <p class="page-desc">Ideas fade fast. Capture them first.</p>
+    </div>
+    <div class="card">
+      <h3>⚡ Quick capture</h3>
+      <div class="field"><textarea id="ideaText" placeholder="Jot down a content idea…"></textarea></div>
+      <div class="row wrap" id="ideaCatPicker" style="margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:12px;">
+        <label style="margin:0;">Hotness</label>
+        <div class="row" id="ideaHeatPicker"></div>
+      </div>
+      <button class="btn-primary" onclick="addIdea()">Save to idea bank</button>
+    </div>
+    <div class="card">
+      <h3>🗂 Viral idea bank</h3>
+      <div class="row wrap" id="ideaFilter" style="margin-bottom:12px;"></div>
+      <div id="ideaList"></div>
+    </div>
+  </section>
+
+  <!-- Review -->
+  <section class="panel" id="sec-review">
+    <div class="page-head">
+      <div class="page-eyebrow">Content Review</div>
+      <h1 class="page-title">Content Review</h1>
+      <p class="page-desc">Numbers don't lie. Review to improve.</p>
+    </div>
+    <div class="card">
+      <h3>➕ Log a post's stats</h3>
+      <div class="grid3">
+        <div class="field"><label>Title</label><input type="text" id="rvTitle" placeholder="Post title"></div>
+        <div class="field"><label>Views</label><input type="number" id="rvPlays" placeholder="0"></div>
+        <div class="field"><label>Likes</label><input type="number" id="rvLikes" placeholder="0"></div>
+        <div class="field"><label>New followers</label><input type="number" id="rvFollowers" placeholder="0"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>What worked</label><textarea id="rvPros" placeholder="What went well…"></textarea></div>
+        <div class="field"><label>What didn't</label><textarea id="rvCons" placeholder="What needs work…"></textarea></div>
+      </div>
+      <div class="field"><label>Plan for next post</label><textarea id="rvPlan" placeholder="What will you change next time…"></textarea></div>
+      <button class="btn-primary" onclick="addReview()">Save review</button>
+    </div>
+    <div class="card">
+      <h3>📚 Review history</h3>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section class="panel" id="sec-notes">
+    <div class="page-head">
+      <div class="page-eyebrow">Notes</div>
+      <h1 class="page-title">Notes</h1>
+      <p class="page-desc">Random thoughts, key info and shopping lists, all in one place.</p>
+    </div>
+    <div class="card">
+      <h3>🗒 Quick notes</h3>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="jotInput" placeholder="Write something down…">
+        <button class="btn-primary" onclick="addJot()">Save</button>
+      </div>
+      <div id="jotList"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🔐 Contacts &amp; accounts</h3>
+        <div class="field"><input type="text" id="ctName" placeholder="Name (e.g. Domain account)"></div>
+        <div class="field"><input type="text" id="ctAccount" placeholder="Account / contact info"></div>
+        <div class="field"><input type="text" id="ctNote" placeholder="Note (e.g. password hint)"></div>
+        <button class="btn-outline" onclick="addContact()">Add entry</button>
+        <div style="margin-top:12px;"><table id="ctTable"></table></div>
+      </div>
+      <div class="card">
+        <h3>🛒 Shopping list &amp; errands</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="shopInput" placeholder="Something to buy or do…">
+          <button class="btn-primary" onclick="addShop()">Add</button>
+        </div>
+        <div id="shopList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- English -->
+  <section class="panel" id="sec-english">
+    <div class="page-head">
+      <div class="page-eyebrow">English Study</div>
+      <h1 class="page-title">English Study</h1>
+      <p class="page-desc">A little progress every day.</p>
+    </div>
+    <div class="stat-row" style="margin-bottom:18px;">
+      <div class="stat-box"><div class="stat-num" id="enTotalMin">0</div><div class="stat-label">Total study minutes</div></div>
+      <div class="stat-box"><div class="stat-num" id="enWordCount">0</div><div class="stat-label">Words logged</div></div>
+      <div class="stat-box"><div class="stat-num" id="enTaskDone">0/0</div><div class="stat-label">Today's tasks done</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🔤 Daily word check-in</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="wordInput" placeholder="Word">
+          <input type="text" id="wordMeaning" placeholder="Meaning">
+          <button class="btn-primary" onclick="addWord()">Log</button>
+        </div>
+        <div id="wordList"></div>
+      </div>
+      <div class="card">
+        <h3>🗣 Speaking practice log</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="speakInput" placeholder="What did you practice today…">
+          <button class="btn-primary" onclick="addSpeak()">Log</button>
+        </div>
+        <div id="speakList"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>📖 Reading / listening tasks</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="taskInput" placeholder="Today's task…">
+          <select id="taskType" style="max-width:110px;"><option value="Reading">Reading</option><option value="Listening">Listening</option></select>
+          <button class="btn-primary" onclick="addTask()">Add</button>
+        </div>
+        <div id="taskList"></div>
+      </div>
+      <div class="card">
+        <h3>⏱ Study time tracker</h3>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:0;">Add the minutes you studied today.</p>
+        <div class="row">
+          <input type="number" id="minInput" placeholder="Minutes">
+          <button class="btn-gold" onclick="addMinutes()">Add</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fitness -->
+  <section class="panel" id="sec-fitness">
+    <div class="page-head">
+      <div class="page-eyebrow">Fitness Log</div>
+      <h1 class="page-title">Fitness Log</h1>
+      <p class="page-desc">Your body is your most important project.</p>
+    </div>
+    <div class="card">
+      <h3>🏋️ Workout check-in</h3>
+      <div class="row wrap" id="fitTypePicker" style="margin-bottom:10px;"></div>
+      <div class="grid3">
+        <div class="field"><label>Duration (min)</label><input type="number" id="fitDuration" placeholder="30"></div>
+        <div class="field"><label>Sets / reps</label><input type="text" id="fitReps" placeholder="e.g. 4x10"></div>
+        <div class="field"><label>Note</label><input type="text" id="fitNote" placeholder="e.g. Squats"></div>
+      </div>
+      <button class="btn-primary" onclick="addFitLog()">Check in</button>
+      <div id="fitLogList" style="margin-top:10px;"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>📏 Weight &amp; measurements</h3>
+        <div class="grid3">
+          <div class="field"><label>Weight (kg)</label><input type="number" id="mWeight"></div>
+          <div class="field"><label>Waist (cm)</label><input type="number" id="mWaist"></div>
+          <div class="field"><label>Hips (cm)</label><input type="number" id="mHip"></div>
+        </div>
+        <button class="btn-outline" onclick="addMeasurement()">Record</button>
+        <div style="margin-top:12px;"><table id="mTable"></table></div>
+      </div>
+      <div class="card">
+        <h3>🥗 Simple food log</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="dietInput" placeholder="What did you eat today…">
+          <button class="btn-primary" onclick="addDiet()">Log</button>
+        </div>
+        <div id="dietList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Savings -->
+  <section class="panel" id="sec-savings">
+    <div class="page-head">
+      <div class="page-eyebrow">Savings Plan</div>
+      <h1 class="page-title">Savings Plan</h1>
+      <p class="page-desc">Small amounts add up. Visible progress keeps you going.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 Main goal</h3>
+      <div class="grid2">
+        <div class="field"><label>Total goal (<span class="cur">$</span>)</label><input type="number" id="sgTotal"></div>
+        <div class="field"><label>Monthly savings target (<span class="cur">$</span>)</label><input type="number" id="sgMonthly"></div>
+      </div>
+      <div class="field"><label>Amount saved so far (<span class="cur">$</span>)</label><input type="number" id="sgSaved"></div>
+      <button class="btn-primary" onclick="saveSavingsGoal()">Save settings</button>
+      <div style="margin-top:18px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:13px;color:var(--ink-soft);">Overall progress</span>
+          <span style="font-size:13px;font-weight:600;" id="sgPercentLabel">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sgProgressBar" style="width:0%"></div></div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:6px;" id="sgDiffLabel"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🌱 Mini goals</h3>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="subName" placeholder="Goal name (e.g. New phone)">
+        <input type="number" id="subGoal" placeholder="Target" style="max-width:130px;">
+        <button class="btn-primary" onclick="addSubGoal()">Add</button>
+      </div>
+      <div id="subGoalList"></div>
+    </div>
+  </section>
+
+  <!-- Ledger -->
+  <section class="panel" id="sec-ledger">
+    <div class="page-head">
+      <div class="page-eyebrow">Daily Ledger</div>
+      <h1 class="page-title">Daily Ledger</h1>
+      <p class="page-desc">Know where your money goes.</p>
+    </div>
+    <div id="overspendWarn"></div>
+    <div class="stat-row" style="margin-bottom:18px;">
+      <div class="stat-box"><div class="stat-num" id="ldTodayIncome">$0</div><div class="stat-label">Income today</div></div>
+      <div class="stat-box"><div class="stat-num" id="ldTodayExpense">$0</div><div class="stat-label">Spent today</div></div>
+      <div class="stat-box"><div class="stat-num" id="ldMonthIncome">$0</div><div class="stat-label">Income this month</div></div>
+      <div class="stat-box"><div class="stat-num" id="ldMonthExpense">$0</div><div class="stat-label">Spent this month</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>➕ Add an entry</h3>
+        <div class="row wrap" id="ldTypePicker" style="margin-bottom:10px;"></div>
+        <div class="field"><label>Amount (<span class="cur">$</span>)</label><input type="number" id="ldAmount"></div>
+        <div class="field" id="ldCategoryField"><label>Expense category</label>
+          <div class="row wrap" id="ldCategoryPicker"></div>
+        </div>
+        <div class="field"><label>Note</label><input type="text" id="ldNote" placeholder="Optional"></div>
+        <button class="btn-primary" onclick="addLedger()">Save entry</button>
+      </div>
+      <div class="card">
+        <h3>⚙️ Monthly budget</h3>
+        <div class="field"><label>Monthly spending budget (<span class="cur">$</span>)</label><input type="number" id="ldBudget"></div>
+        <button class="btn-outline" onclick="saveBudget()">Save budget</button>
+        <p style="font-size:12px;color:var(--ink-soft);margin-top:10px;">You'll see a warning at the top of this page if you go over budget.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📋 Transactions</h3>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Storage ---------- */
+// Uses Claude's window.storage when available, localStorage when opened as a normal file,
+// and falls back to memory only (not kept) if neither works.
+const BLOCKED=new Set();   // keys whose saved data could not be read: never overwrite them
+const Store=(()=>{
+  let mode='memory'; const mem={};
+  if(window.storage && typeof window.storage.get==='function') mode='claude';
+  else { try{ localStorage.setItem('lwb:t','1'); localStorage.removeItem('lwb:t'); mode='local'; }catch(e){} }
+  return {
+    mode,
+    async get(k){
+      if(mode==='claude'){
+        try{ const r=await window.storage.get(k,false); return r&&r.value!=null?r.value:null; }
+        catch(e){ if(e&&e.code==='read_failed') throw e; return null; }
+      }
+      if(mode==='local') return localStorage.getItem('lwb:'+k);
+      return k in mem?mem[k]:null;
+    },
+    async set(k,v){
+      if(mode==='claude'){ const r=await window.storage.set(k,v,false); if(!r) throw new Error('set failed'); return; }
+      if(mode==='local'){ localStorage.setItem('lwb:'+k,v); return; }
+      mem[k]=v;
+    }
+  };
+})();
+async function loadKey(key, def){
+  try{ const v=await Store.get(key); return v==null?def:JSON.parse(v); }
+  catch(e){ BLOCKED.add(key); console.error('read failed',key,e); return def; }
+}
+async function saveKey(key,val){
+  if(BLOCKED.has(key)) return;
+  try{ await Store.set(key, JSON.stringify(val)); }
+  catch(e){ console.error('save failed',key,e); toast('Could not save. Your latest change may be lost.'); }
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function localDate(d){
+  const x = d || new Date();
+  return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+}
+function todayStr(){ return localDate(); }
+function monthStr(){ return localDate().slice(0,7); }
+function money(n){
+  const c=(typeof SETTINGS!=='undefined'&&SETTINGS.currency)||'$';
+  const sp=/^[A-Za-z]+$/.test(c)?' ':'';
+  return c+sp+Number(n).toLocaleString();
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),2000);
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- Data ---------- */
+const SECTIONS=['plan','ideas','review','notes','english','fitness','savings','ledger'];
+const DEFAULTS={
+  plan:{todos:[]},
+  ideas:{items:[]},
+  review:{entries:[]},
+  notes:{jottings:[],contacts:[],shopping:[]},
+  english:{words:[],speaking:[],tasks:[],totalMinutes:0,minutesToday:{}},
+  fitness:{logs:[],measurements:[],diet:[]},
+  savings:{totalGoal:0,monthlyGoal:0,saved:0,subgoals:[]},
+  ledger:{entries:[],monthlyBudget:0}
+};
+let DATA={};
+let SETTINGS={name:'My Life Workbench',currency:'$',theme:'plain'};
+
+async function loadAll(){
+  SETTINGS = Object.assign({name:'My Life Workbench',currency:'$',theme:'plain'}, await loadKey('settings',{}));
+  for(const s of SECTIONS){
+    const loaded = await loadKey(s, null);
+    DATA[s] = Object.assign(JSON.parse(JSON.stringify(DEFAULTS[s])), loaded||{});
+  }
+}
+async function save(s){ await saveKey(s,DATA[s]); updateVine(); }
+
+/* ---------- Editable workbench name ---------- */
+function applyName(){
+  const nm = SETTINGS.name || 'My Life Workbench';
+  document.getElementById('brandName').value = nm;
+  document.title = nm;
+}
+document.getElementById('brandName').addEventListener('change', async (e)=>{
+  const v = e.target.value.trim() || 'My Life Workbench';
+  SETTINGS.name = v;
+  applyName();
+  await saveKey('settings', SETTINGS);
+  toast('Name updated');
+});
+document.getElementById('brandName').addEventListener('keydown',(e)=>{ if(e.key==='Enter') e.target.blur(); });
+
+/* ---------- Background themes ---------- */
+const SV=(w,h,inner)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${inner}</svg>`;
+const leaf=(x,y,rot,c,l=12,vein=false)=>`<g transform='translate(${x} ${y}) rotate(${rot})'><path d='M0 0 C ${l*0.4} ${-l*0.5} ${l*1.2} ${-l*0.4} ${l*1.6} 0 C ${l*1.2} ${l*0.4} ${l*0.4} ${l*0.5} 0 0Z' fill='${c}'/>${vein?`<path d='M0 0 L${l*1.5} 0 M${l*0.5} 0 L${l*0.9} ${-l*0.3} M${l*0.5} 0 L${l*0.9} ${l*0.3} M${l*0.95} 0 L${l*1.3} ${-l*0.2} M${l*0.95} 0 L${l*1.3} ${l*0.2}' stroke='rgba(255,255,255,.55)' stroke-width='1.1' fill='none'/>`:''}</g>`;
+const blossom=(x,y,r,pc,cc)=>{let p='';for(let i=0;i<5;i++)p+=`<circle cx='0' cy='${-r}' r='${r*0.75}' transform='rotate(${i*72})' fill='${pc}'/>`;return `<g transform='translate(${x} ${y})'>${p}<circle r='${r*0.5}' fill='${cc}'/></g>`;};
+const daisy=(x,y,r,pc,cc)=>{let p='';for(let i=0;i<8;i++)p+=`<ellipse cx='0' cy='${-r}' rx='${r*0.42}' ry='${r*0.7}' transform='rotate(${i*45})' fill='${pc}'/>`;return `<g transform='translate(${x} ${y})'>${p}<circle r='${r*0.45}' fill='${cc}'/></g>`;};
+const hibiscus=(x,y,k,pc,cc)=>{let p='';for(let i=0;i<5;i++)p+=`<ellipse cx='0' cy='${-11*k}' rx='${7*k}' ry='${11*k}' transform='rotate(${i*72})' fill='${pc}'/>`;return `<g transform='translate(${x} ${y})'>${p}<circle r='${3.5*k}' fill='${cc}'/><circle r='${1.4*k}' fill='#8B2E24'/></g>`;};
+const bird=(x,y,c,flip)=>`<g transform='translate(${x} ${y}) scale(${flip?-1:1} 1)'><path d='M-13 3 L-24 -2 L-22 10Z' fill='${c}'/><ellipse cx='0' cy='4' rx='14' ry='11' fill='${c}'/><ellipse cx='3' cy='8' rx='8' ry='6' fill='#FFF8E7'/><circle cx='8' cy='-8' r='8' fill='${c}'/><path d='M15 -9 L21 -7 L15 -5Z' fill='#E9A23B'/><circle cx='10' cy='-10' r='1.6' fill='#232A1E'/><circle cx='5' cy='-5' r='2.2' fill='#F4A9A0' opacity='.75'/><path d='M-5 2 Q-11 10 0 12 Q3 6 -5 2Z' fill='rgba(0,0,0,.13)'/><path d='M-2 15 v5 M4 15 v5' stroke='#E9A23B' stroke-width='1.6' stroke-linecap='round'/></g>`;
+
+const THEMES=[
+  {id:'plain',name:'Plain Sage',bg:'#EEF0E4',size:0,svg:''},
+  {id:'batik',name:'Batik Bunga Raya',bg:'#F2E8D0',size:140,svg:SV(140,140,
+    `<g opacity='.72'><path d='M70 0 L140 70 L70 140 L0 70Z' fill='none' stroke='#B9A06A' stroke-width='.9'/>`+
+    leaf(48,40,-20,'#5C7A6B',14)+leaf(22,50,150,'#7FA88A',12)+leaf(90,98,-30,'#5C7A6B',13)+leaf(120,112,160,'#7FA88A',11)+
+    hibiscus(35,35,1,'#C2574B','#E8B64A')+hibiscus(105,105,.85,'#D69A2D','#2F3E6B')+
+    blossom(105,35,4.5,'#2F3E6B','#E8B64A')+blossom(35,105,4.5,'#2F3E6B','#E8B64A')+
+    `<g fill='#8B5E3C'><circle cx='70' cy='4' r='2'/><circle cx='4' cy='70' r='2'/><circle cx='136' cy='70' r='2'/><circle cx='70' cy='136' r='2'/><circle cx='70' cy='70' r='2.6'/></g></g>`)},
+  {id:'birds',name:'Birds & Flowers',bg:'#E3EFE6',size:170,svg:SV(170,170,
+    leaf(78,62,-30,'#7FA88A',12)+leaf(96,46,40,'#7FA88A',10)+leaf(28,102,-60,'#8DBA95',11)+leaf(118,98,20,'#8DBA95',10)+leaf(10,150,-20,'#8DBA95',9)+
+    daisy(100,32,6,'#FFFFFF','#F2C14E')+daisy(18,128,5,'#FFFFFF','#F2C14E')+blossom(142,68,5,'#F4A9B8','#F7D774')+blossom(58,146,4.5,'#F4A9B8','#F7D774')+blossom(150,20,3.5,'#F4A9B8','#F7D774')+
+    bird(45,52,'#8DB7D6',false)+bird(124,130,'#EDA29B',true)+
+    `<g fill='#fff' opacity='.9'><circle cx='80' cy='100' r='1.8'/><circle cx='12' cy='20' r='1.8'/><circle cx='160' cy='110' r='1.8'/><circle cx='95' cy='160' r='1.8'/></g>`)},
+  {id:'songket',name:'Songket Gold',bg:'#5B2230',size:60,svg:SV(60,60,
+    `<path d='M30 4 L56 30 L30 56 L4 30Z' fill='none' stroke='#D9B04A' stroke-width='1.5'/><path d='M30 14 L46 30 L30 46 L14 30Z' fill='#D9B04A' opacity='.88'/><circle cx='30' cy='30' r='3' fill='#5B2230'/><g fill='#D9B04A'><circle cx='0' cy='0' r='2.5'/><circle cx='60' cy='0' r='2.5'/><circle cx='0' cy='60' r='2.5'/><circle cx='60' cy='60' r='2.5'/></g>`)},
+  {id:'tropical',name:'Tropical Leaves',bg:'#DDE8D3',size:160,svg:SV(160,160,
+    leaf(14,44,-40,'#6F9B7A',40,true)+leaf(150,66,200,'#88B093',38,true)+leaf(56,152,-100,'#5C8A6B',36,true)+leaf(100,16,30,'#9CC3A4',28,true)+
+    blossom(92,96,6,'#FFFFFF','#F2C14E')+blossom(30,128,5,'#FFFFFF','#F2C14E'))},
+  {id:'ocean',name:'Ocean Waves',bg:'#DCEBEF',size:80,svg:SV(80,40,
+    [[0,0],[40,0],[80,0],[20,20],[60,20],[0,40],[40,40],[80,40]].map(([x,y])=>
+      `<g transform='translate(${x} ${y})' stroke='#7FA9BC' stroke-width='1.3'><circle r='19' fill='#DCEBEF'/><circle r='13' fill='#EAF4F6'/><circle r='7' fill='#DCEBEF'/></g>`).join(''))},
+  {id:'dots',name:'Pastel Dots',bg:'#FCEFE3',size:60,svg:SV(60,60,
+    `<circle cx='15' cy='15' r='6' fill='#F6B8C4'/><circle cx='45' cy='45' r='6' fill='#B9D8EA'/><circle cx='45' cy='15' r='3' fill='#F7DC8A'/><circle cx='15' cy='45' r='3' fill='#C9E4C5'/>`)}
+];
+const svgUrl=(svg)=>`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+function applyTheme(){
+  const t=THEMES.find(x=>x.id===SETTINGS.theme)||THEMES[0];
+  document.body.dataset.theme=t.id;
+  document.body.style.backgroundColor=t.bg;
+  document.body.style.backgroundImage=t.svg?svgUrl(t.svg):'none';
+  document.body.style.backgroundSize=t.size?t.size+'px':'';
+  document.getElementById('themeName').textContent=t.name;
+  const box=document.getElementById('themeSwatches'); box.innerHTML='';
+  THEMES.forEach(th=>{
+    const d=document.createElement('div');
+    d.className='swatch'+(th.id===t.id?' active':'');
+    d.title=th.name; d.dataset.id=th.id;
+    d.style.backgroundColor=th.bg;
+    if(th.svg){ d.style.backgroundImage=svgUrl(th.svg); d.style.backgroundSize=(th.size*0.45)+'px'; }
+    box.appendChild(d);
+  });
+}
+document.getElementById('themeSwatches').addEventListener('click',async(e)=>{
+  const d=e.target.closest('.swatch'); if(!d) return;
+  SETTINGS.theme=d.dataset.id;
+  await saveKey('settings',SETTINGS);
+  applyTheme();
+});
+
+/* ---------- Currency ---------- */
+const CURRENCIES=[['$','USD  $'],['RM','MYR  RM'],['¥','CNY / JPY  ¥'],['€','EUR  €'],['£','GBP  £'],['S$','SGD  S$'],['HK$','HKD  HK$'],['NT$','TWD  NT$'],['A$','AUD  A$'],['C$','CAD  C$'],['₩','KRW  ₩'],['₹','INR  ₹'],['฿','THB  ฿'],['Rp','IDR  Rp'],['₱','PHP  ₱'],['₫','VND  ₫']];
+function applyCurrency(){
+  const sym=SETTINGS.currency||'$';
+  const known=CURRENCIES.some(c=>c[0]===sym);
+  const sel=document.getElementById('curSelect');
+  sel.innerHTML=CURRENCIES.map(c=>`<option value="${escapeHtml(c[0])}">${c[1]}</option>`).join('')+'<option value="__custom">Custom…</option>';
+  sel.value=known?sym:'__custom';
+  const inp=document.getElementById('curCustom');
+  inp.classList.toggle('show',!known);
+  if(!known) inp.value=sym;
+  document.querySelectorAll('.cur').forEach(el=>el.textContent=sym);
+  if(window._ready){ renderSavings(); renderLedger(); }
+}
+document.getElementById('curSelect').addEventListener('change',async(e)=>{
+  if(e.target.value==='__custom'){
+    document.getElementById('curCustom').classList.add('show');
+    document.getElementById('curCustom').focus();
+    return;
+  }
+  SETTINGS.currency=e.target.value;
+  await saveKey('settings',SETTINGS);
+  applyCurrency(); toast('Currency updated');
+});
+document.getElementById('curCustom').addEventListener('change',async(e)=>{
+  const v=e.target.value.trim();
+  if(!v) return;
+  SETTINGS.currency=v;
+  await saveKey('settings',SETTINGS);
+  applyCurrency(); toast('Currency updated');
+});
+document.getElementById('curCustom').addEventListener('keydown',(e)=>{ if(e.key==='Enter') e.target.blur(); });
+
+/* ---------- Nav ---------- */
+document.getElementById('nav').addEventListener('click',(e)=>{
+  const item=e.target.closest('.nav-item'); if(!item) return;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  item.classList.add('active');
+  document.getElementById('sec-'+item.dataset.sec).classList.add('active');
+});
+
+/* ---------- Activity leaves ---------- */
+const leafSVG=(lit)=>`<svg viewBox="0 0 24 24" fill="none"><path d="M12 2C7 2 3 6 3 12c0 5 4 9 9 10 5-1 9-5 9-10 0-6-4-10-9-10z" fill="${lit?'#C9A227':'#3A4732'}"/></svg>`;
+function activeToday(s){
+  const t=todayStr(), d=DATA[s];
+  switch(s){
+    case 'plan': return d.todos.some(x=>x.date===t);
+    case 'ideas': return d.items.some(x=>x.date===t);
+    case 'review': return d.entries.some(x=>x.date===t);
+    case 'notes': return d.jottings.some(x=>x.date===t)||d.shopping.some(x=>x.date===t);
+    case 'english': return d.words.some(x=>x.date===t)||d.speaking.some(x=>x.date===t)||(d.minutesToday[t]||0)>0;
+    case 'fitness': return d.logs.some(x=>x.date===t)||d.diet.some(x=>x.date===t);
+    case 'savings': return d.saved>0;
+    case 'ledger': return d.entries.some(x=>x.date===t);
+  }
+  return false;
+}
+function updateVine(){
+  let c=0;
+  document.getElementById('vineLeaves').innerHTML=SECTIONS.map(s=>{const l=activeToday(s); if(l)c++; return leafSVG(l);}).join('');
+  document.getElementById('vineCount').textContent=c;
+}
+
+/* ================= Daily Plan ================= */
+function renderPlan(){
+  const todos=DATA.plan.todos.filter(t=>t.date===todayStr());
+  document.getElementById('planList').innerHTML=todos.length?todos.map(t=>`
+    <div class="list-item ${t.done?'done':''}">
+      <div class="checkbox ${t.done?'checked':''}" onclick="toggleTodo('${t.id}')"></div>
+      <div class="item-text">${escapeHtml(t.text)}</div>
+      <button class="icon-btn" onclick="deleteTodo('${t.id}')">✕</button>
+    </div>`).join(''):`<div class="empty-hint">No to-dos yet today.</div>`;
+  renderWeekBars();
+}
+function addTodo(){
+  const i=document.getElementById('planInput'), text=i.value.trim(); if(!text) return;
+  DATA.plan.todos.push({id:uid(),text,done:false,date:todayStr()});
+  i.value=''; save('plan'); renderPlan();
+}
+function toggleTodo(id){const t=DATA.plan.todos.find(x=>x.id===id); if(t){t.done=!t.done; save('plan'); renderPlan();}}
+function deleteTodo(id){DATA.plan.todos=DATA.plan.todos.filter(x=>x.id!==id); save('plan'); renderPlan();}
+function renderWeekBars(){
+  const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date(); d.setDate(d.getDate()-i); days.push(d);}
+  document.getElementById('weekBars').innerHTML=days.map(d=>{
+    const ds=localDate(d);
+    const day=DATA.plan.todos.filter(t=>t.date===ds);
+    const pct=day.length?Math.round(day.filter(t=>t.done).length/day.length*100):0;
+    const isToday=ds===todayStr();
+    return `<div class="week-bar-col">
+      <div style="font-size:10px;color:var(--ink-soft);">${pct}%</div>
+      <div class="week-bar" style="flex:1;"><div class="week-bar-fill" style="height:${pct}%;"></div></div>
+      <div class="week-bar-label" style="${isToday?'color:var(--gold);font-weight:700;':''}">${names[d.getDay()]}</div>
+    </div>`;
+  }).join('');
+}
+function exportData(){
+  const payload={app:'life-workbench',version:1,exported:new Date().toISOString(),settings:SETTINGS,data:DATA};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='workbench-backup-'+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Backup downloaded');
+}
+document.getElementById('importFile').addEventListener('change',async(e)=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  try{
+    const obj=JSON.parse(await f.text());
+    if(obj.app!=='life-workbench'||!obj.data) throw new Error('not a backup');
+    for(const sec of SECTIONS){
+      if(obj.data[sec]) DATA[sec]=Object.assign(JSON.parse(JSON.stringify(DEFAULTS[sec])),obj.data[sec]);
+    }
+    if(obj.settings) SETTINGS=Object.assign({name:'My Life Workbench',currency:'$',theme:'plain'},obj.settings);
+    for(const sec of SECTIONS) await saveKey(sec,DATA[sec]);
+    await saveKey('settings',SETTINGS);
+    renderAll(); toast('Backup restored');
+  }catch(err){ toast('That file is not a valid backup'); }
+  e.target.value='';
+});
+
+/* ================= Ideas ================= */
+const IDEA_CATS=['Tips','Aesthetic','Daily Life','Rants','Product Picks'];
+let ideaCat=IDEA_CATS[0], ideaHeat=3, ideaFilterSel='All';
+function renderIdeaPickers(){
+  document.getElementById('ideaCatPicker').innerHTML=IDEA_CATS.map((c,i)=>`<span class="tag ${c===ideaCat?'active':''}" onclick="pickIdeaCat(${i})">${c}</span>`).join('');
+  document.getElementById('ideaHeatPicker').innerHTML=[1,2,3,4,5].map(n=>`<span class="tag ${n<=ideaHeat?'gold':''}" style="padding:4px 8px;" onclick="pickHeat(${n})">🔥</span>`).join('');
+  document.getElementById('ideaFilter').innerHTML=['All',...IDEA_CATS].map((c,i)=>`<span class="tag ${c===ideaFilterSel?'active':''}" onclick="filterIdeas(${i-1})">${c}</span>`).join('');
+}
+function pickIdeaCat(i){ideaCat=IDEA_CATS[i]; renderIdeaPickers();}
+function pickHeat(n){ideaHeat=n; renderIdeaPickers();}
+function filterIdeas(i){ideaFilterSel=i<0?'All':IDEA_CATS[i]; renderIdeaPickers(); renderIdeas();}
+function addIdea(){
+  const el=document.getElementById('ideaText'), text=el.value.trim(); if(!text) return;
+  DATA.ideas.items.unshift({id:uid(),text,category:ideaCat,heat:ideaHeat,script:'',date:todayStr()});
+  el.value=''; save('ideas'); renderIdeas();
+}
+function renderIdeas(){
+  const items=DATA.ideas.items.filter(i=>ideaFilterSel==='All'||i.category===ideaFilterSel);
+  document.getElementById('ideaList').innerHTML=items.length?items.map(i=>`
+    <div class="card sub-card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;">
+        <div><span class="tag" style="margin-right:6px;">${escapeHtml(i.category)}</span><span style="font-size:12px;">${'🔥'.repeat(i.heat)}</span></div>
+        <button class="icon-btn" onclick="deleteIdea('${i.id}')">✕</button>
+      </div>
+      <div style="margin:8px 0;font-size:13.5px;">${escapeHtml(i.text)}</div>
+      <textarea placeholder="Script draft…" onchange="updateScript('${i.id}',this.value)" style="min-height:44px;">${escapeHtml(i.script||'')}</textarea>
+    </div>`).join(''):`<div class="empty-hint">No ideas in this category yet. Capture one above.</div>`;
+}
+function deleteIdea(id){DATA.ideas.items=DATA.ideas.items.filter(i=>i.id!==id); save('ideas'); renderIdeas();}
+function updateScript(id,v){const i=DATA.ideas.items.find(x=>x.id===id); if(i){i.script=v; save('ideas');}}
+
+/* ================= Review ================= */
+function addReview(){
+  const title=document.getElementById('rvTitle').value.trim(); if(!title) return;
+  DATA.review.entries.unshift({
+    id:uid(),date:todayStr(),title,
+    plays:Number(document.getElementById('rvPlays').value||0),
+    likes:Number(document.getElementById('rvLikes').value||0),
+    newFollowers:Number(document.getElementById('rvFollowers').value||0),
+    pros:document.getElementById('rvPros').value.trim(),
+    cons:document.getElementById('rvCons').value.trim(),
+    nextPlan:document.getElementById('rvPlan').value.trim()
+  });
+  ['rvTitle','rvPlays','rvLikes','rvFollowers','rvPros','rvCons','rvPlan'].forEach(id=>document.getElementById(id).value='');
+  save('review'); renderReview(); toast('Review saved');
+}
+function renderReview(){
+  document.getElementById('reviewList').innerHTML=DATA.review.entries.length?DATA.review.entries.map(e=>`
+    <div class="card sub-card">
+      <div class="row" style="justify-content:space-between;"><strong style="font-size:14px;">${escapeHtml(e.title)}</strong>
+      <button class="icon-btn" onclick="deleteReview('${e.id}')">✕</button></div>
+      <div class="item-meta">${e.date}</div>
+      <div class="row wrap" style="gap:18px;margin:8px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;">
+        <span>▶ ${e.plays.toLocaleString()} views</span><span>♥ ${e.likes.toLocaleString()} likes</span><span>+${e.newFollowers.toLocaleString()} followers</span>
+      </div>
+      ${e.pros?`<div style="font-size:12.5px;margin-top:4px;"><b>Worked:</b> ${escapeHtml(e.pros)}</div>`:''}
+      ${e.cons?`<div style="font-size:12.5px;margin-top:4px;"><b>Didn't:</b> ${escapeHtml(e.cons)}</div>`:''}
+      ${e.nextPlan?`<div style="font-size:12.5px;margin-top:4px;"><b>Next time:</b> ${escapeHtml(e.nextPlan)}</div>`:''}
+    </div>`).join(''):`<div class="empty-hint">No reviews yet. Log one after you publish.</div>`;
+}
+function deleteReview(id){DATA.review.entries=DATA.review.entries.filter(e=>e.id!==id); save('review'); renderReview();}
+
+/* ================= Notes ================= */
+function addJot(){const i=document.getElementById('jotInput'),t=i.value.trim(); if(!t) return; DATA.notes.jottings.unshift({id:uid(),text:t,date:todayStr()}); i.value=''; save('notes'); renderNotes();}
+function deleteJot(id){DATA.notes.jottings=DATA.notes.jottings.filter(x=>x.id!==id); save('notes'); renderNotes();}
+function addContact(){
+  const name=document.getElementById('ctName').value.trim(), account=document.getElementById('ctAccount').value.trim(), note=document.getElementById('ctNote').value.trim();
+  if(!name) return;
+  DATA.notes.contacts.push({id:uid(),name,account,note});
+  ['ctName','ctAccount','ctNote'].forEach(id=>document.getElementById(id).value='');
+  save('notes'); renderNotes();
+}
+function deleteContact(id){DATA.notes.contacts=DATA.notes.contacts.filter(x=>x.id!==id); save('notes'); renderNotes();}
+function addShop(){const i=document.getElementById('shopInput'),t=i.value.trim(); if(!t) return; DATA.notes.shopping.push({id:uid(),text:t,done:false,date:todayStr()}); i.value=''; save('notes'); renderNotes();}
+function toggleShop(id){const s=DATA.notes.shopping.find(x=>x.id===id); if(s){s.done=!s.done; save('notes'); renderNotes();}}
+function deleteShop(id){DATA.notes.shopping=DATA.notes.shopping.filter(x=>x.id!==id); save('notes'); renderNotes();}
+function renderNotes(){
+  document.getElementById('jotList').innerHTML=DATA.notes.jottings.length?DATA.notes.jottings.map(j=>`
+    <div class="list-item"><div class="item-text">${escapeHtml(j.text)}<div class="item-meta">${j.date}</div></div>
+    <button class="icon-btn" onclick="deleteJot('${j.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No notes yet.</div>`;
+  document.getElementById('ctTable').innerHTML=DATA.notes.contacts.length?`<tr><th>Name</th><th>Account</th><th>Note</th><th></th></tr>`+
+    DATA.notes.contacts.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.account)}</td><td>${escapeHtml(c.note)}</td>
+    <td><button class="icon-btn" onclick="deleteContact('${c.id}')">✕</button></td></tr>`).join(''):`<tr><td class="empty-hint">Nothing archived yet.</td></tr>`;
+  document.getElementById('shopList').innerHTML=DATA.notes.shopping.length?DATA.notes.shopping.map(s=>`
+    <div class="list-item ${s.done?'done':''}">
+      <div class="checkbox ${s.done?'checked':''}" onclick="toggleShop('${s.id}')"></div>
+      <div class="item-text">${escapeHtml(s.text)}</div>
+      <button class="icon-btn" onclick="deleteShop('${s.id}')">✕</button></div>`).join(''):`<div class="empty-hint">Your list is empty.</div>`;
+}
+
+/* ================= English ================= */
+function addWord(){
+  const w=document.getElementById('wordInput').value.trim(), m=document.getElementById('wordMeaning').value.trim(); if(!w) return;
+  DATA.english.words.unshift({id:uid(),word:w,meaning:m,date:todayStr()});
+  document.getElementById('wordInput').value=''; document.getElementById('wordMeaning').value='';
+  save('english'); renderEnglish();
+}
+function deleteWord(id){DATA.english.words=DATA.english.words.filter(x=>x.id!==id); save('english'); renderEnglish();}
+function addSpeak(){const i=document.getElementById('speakInput'),t=i.value.trim(); if(!t) return; DATA.english.speaking.unshift({id:uid(),text:t,date:todayStr()}); i.value=''; save('english'); renderEnglish();}
+function deleteSpeak(id){DATA.english.speaking=DATA.english.speaking.filter(x=>x.id!==id); save('english'); renderEnglish();}
+function addTask(){
+  const i=document.getElementById('taskInput'),t=i.value.trim(); if(!t) return;
+  DATA.english.tasks.push({id:uid(),text:t,type:document.getElementById('taskType').value,done:false,date:todayStr()});
+  i.value=''; save('english'); renderEnglish();
+}
+function toggleTask(id){const t=DATA.english.tasks.find(x=>x.id===id); if(t){t.done=!t.done; save('english'); renderEnglish();}}
+function deleteTask(id){DATA.english.tasks=DATA.english.tasks.filter(x=>x.id!==id); save('english'); renderEnglish();}
+function addMinutes(){
+  const v=Number(document.getElementById('minInput').value||0); if(!(v>0)) return;
+  DATA.english.totalMinutes+=v;
+  const t=todayStr(); DATA.english.minutesToday[t]=(DATA.english.minutesToday[t]||0)+v;
+  document.getElementById('minInput').value=''; save('english'); renderEnglish(); toast('+'+v+' min');
+}
+function renderEnglish(){
+  document.getElementById('enTotalMin').textContent=DATA.english.totalMinutes;
+  document.getElementById('enWordCount').textContent=DATA.english.words.length;
+  const tt=DATA.english.tasks.filter(t=>t.date===todayStr());
+  document.getElementById('enTaskDone').textContent=tt.filter(t=>t.done).length+'/'+tt.length;
+  document.getElementById('wordList').innerHTML=DATA.english.words.length?DATA.english.words.slice(0,30).map(w=>`
+    <div class="list-item"><div class="item-text"><b>${escapeHtml(w.word)}</b> — ${escapeHtml(w.meaning)}<div class="item-meta">${w.date}</div></div>
+    <button class="icon-btn" onclick="deleteWord('${w.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No words logged yet.</div>`;
+  document.getElementById('speakList').innerHTML=DATA.english.speaking.length?DATA.english.speaking.slice(0,30).map(s=>`
+    <div class="list-item"><div class="item-text">${escapeHtml(s.text)}<div class="item-meta">${s.date}</div></div>
+    <button class="icon-btn" onclick="deleteSpeak('${s.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No speaking practice logged yet.</div>`;
+  document.getElementById('taskList').innerHTML=tt.length?tt.map(t=>`
+    <div class="list-item ${t.done?'done':''}">
+      <div class="checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
+      <div class="item-text"><span class="tag" style="margin-right:6px;">${escapeHtml(t.type)}</span>${escapeHtml(t.text)}</div>
+      <button class="icon-btn" onclick="deleteTask('${t.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No reading or listening tasks today.</div>`;
+}
+
+/* ================= Fitness ================= */
+const FIT_TYPES=['Cardio','Strength','Stretching'];
+let fitType=FIT_TYPES[0];
+function renderFitPicker(){document.getElementById('fitTypePicker').innerHTML=FIT_TYPES.map(t=>`<span class="tag ${t===fitType?'active':''}" onclick="pickFitType('${t}')">${t}</span>`).join('');}
+function pickFitType(t){fitType=t; renderFitPicker();}
+function addFitLog(){
+  const duration=Number(document.getElementById('fitDuration').value||0), reps=document.getElementById('fitReps').value.trim(), note=document.getElementById('fitNote').value.trim();
+  DATA.fitness.logs.unshift({id:uid(),type:fitType,duration,reps,note,date:todayStr()});
+  ['fitDuration','fitReps','fitNote'].forEach(id=>document.getElementById(id).value='');
+  save('fitness'); renderFitness();
+}
+function deleteFitLog(id){DATA.fitness.logs=DATA.fitness.logs.filter(x=>x.id!==id); save('fitness'); renderFitness();}
+function addMeasurement(){
+  const weight=document.getElementById('mWeight').value, waist=document.getElementById('mWaist').value, hip=document.getElementById('mHip').value;
+  if(!weight&&!waist&&!hip) return;
+  DATA.fitness.measurements.unshift({id:uid(),date:todayStr(),weight,waist,hip});
+  ['mWeight','mWaist','mHip'].forEach(id=>document.getElementById(id).value='');
+  save('fitness'); renderFitness();
+}
+function deleteMeasurement(id){DATA.fitness.measurements=DATA.fitness.measurements.filter(x=>x.id!==id); save('fitness'); renderFitness();}
+function addDiet(){const i=document.getElementById('dietInput'),t=i.value.trim(); if(!t) return; DATA.fitness.diet.unshift({id:uid(),text:t,date:todayStr()}); i.value=''; save('fitness'); renderFitness();}
+function deleteDiet(id){DATA.fitness.diet=DATA.fitness.diet.filter(x=>x.id!==id); save('fitness'); renderFitness();}
+function renderFitness(){
+  document.getElementById('fitLogList').innerHTML=DATA.fitness.logs.length?DATA.fitness.logs.slice(0,30).map(l=>`
+    <div class="list-item"><div class="item-text"><span class="tag" style="margin-right:6px;">${escapeHtml(l.type)}</span>${l.duration?l.duration+' min ':''}${l.reps?escapeHtml(l.reps)+' ':''}${escapeHtml(l.note||'')}
+    <div class="item-meta">${l.date}</div></div><button class="icon-btn" onclick="deleteFitLog('${l.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No workouts logged yet.</div>`;
+  document.getElementById('mTable').innerHTML=DATA.fitness.measurements.length?`<tr><th>Date</th><th>Weight</th><th>Waist</th><th>Hips</th><th></th></tr>`+
+    DATA.fitness.measurements.map(m=>`<tr><td>${m.date}</td><td>${m.weight||'-'}</td><td>${m.waist||'-'}</td><td>${m.hip||'-'}</td>
+    <td><button class="icon-btn" onclick="deleteMeasurement('${m.id}')">✕</button></td></tr>`).join(''):`<tr><td class="empty-hint">No records yet.</td></tr>`;
+  document.getElementById('dietList').innerHTML=DATA.fitness.diet.length?DATA.fitness.diet.slice(0,20).map(d=>`
+    <div class="list-item"><div class="item-text">${escapeHtml(d.text)}<div class="item-meta">${d.date}</div></div>
+    <button class="icon-btn" onclick="deleteDiet('${d.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No meals logged yet.</div>`;
+}
+
+/* ================= Savings ================= */
+function saveSavingsGoal(){
+  DATA.savings.totalGoal=Number(document.getElementById('sgTotal').value||0);
+  DATA.savings.monthlyGoal=Number(document.getElementById('sgMonthly').value||0);
+  DATA.savings.saved=Number(document.getElementById('sgSaved').value||0);
+  save('savings'); renderSavings(); toast('Savings goal saved');
+}
+function addSubGoal(){
+  const name=document.getElementById('subName').value.trim(), goal=Number(document.getElementById('subGoal').value||0);
+  if(!name||!(goal>0)) return;
+  DATA.savings.subgoals.push({id:uid(),name,goal,saved:0});
+  document.getElementById('subName').value=''; document.getElementById('subGoal').value='';
+  save('savings'); renderSavings();
+}
+function bumpSubGoal(id,d){const s=DATA.savings.subgoals.find(x=>x.id===id); if(s){s.saved=Math.max(0,s.saved+d); save('savings'); renderSavings();}}
+function deleteSubGoal(id){DATA.savings.subgoals=DATA.savings.subgoals.filter(x=>x.id!==id); save('savings'); renderSavings();}
+function renderSavings(){
+  const S=DATA.savings;
+  const pct=S.totalGoal?Math.min(100,Math.round(S.saved/S.totalGoal*100)):0;
+  document.getElementById('sgPercentLabel').textContent=pct+'%';
+  document.getElementById('sgProgressBar').style.width=pct+'%';
+  document.getElementById('sgDiffLabel').textContent=S.totalGoal?`${money(Math.max(0,S.totalGoal-S.saved))} left to reach your goal`:'Set a total goal to get started';
+  document.getElementById('subGoalList').innerHTML=S.subgoals.length?S.subgoals.map(s=>{
+    const p=s.goal?Math.min(100,Math.round(s.saved/s.goal*100)):0;
+    return `<div style="margin-bottom:14px;">
+      <div class="row" style="justify-content:space-between;"><span style="font-size:13.5px;font-weight:600;">${escapeHtml(s.name)}</span>
+      <span style="font-size:12px;color:var(--ink-soft);">${money(s.saved)} / ${money(s.goal)}</span></div>
+      <div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:${p}%"></div></div>
+      <div class="row" style="gap:6px;">
+        <button class="btn-outline btn-sm" onclick="bumpSubGoal('${s.id}',10)">+${money(10)}</button>
+        <button class="btn-outline btn-sm" onclick="bumpSubGoal('${s.id}',50)">+${money(50)}</button>
+        <button class="btn-outline btn-sm" onclick="bumpSubGoal('${s.id}',200)">+${money(200)}</button>
+        <button class="icon-btn" onclick="deleteSubGoal('${s.id}')" style="margin-left:auto;">✕</button>
+      </div></div>`;
+  }).join(''):`<div class="empty-hint">No mini goals yet. Add one to start saving.</div>`;
+}
+
+/* ================= Ledger ================= */
+const LD_CATS=['Food','Shopping','Transport','Fun','Other'];
+let ldType='expense', ldCat=LD_CATS[0];
+function renderLdPickers(){
+  document.getElementById('ldTypePicker').innerHTML=`
+    <span class="tag ${ldType==='income'?'active':''}" onclick="pickLdType('income')">Income</span>
+    <span class="tag ${ldType==='expense'?'active':''}" onclick="pickLdType('expense')">Expense</span>`;
+  document.getElementById('ldCategoryField').style.display=ldType==='expense'?'block':'none';
+  document.getElementById('ldCategoryPicker').innerHTML=LD_CATS.map(c=>`<span class="tag ${c===ldCat?'active':''}" onclick="pickLdCat('${c}')">${c}</span>`).join('');
+}
+function pickLdType(t){ldType=t; renderLdPickers();}
+function pickLdCat(c){ldCat=c; renderLdPickers();}
+function addLedger(){
+  const amount=Number(document.getElementById('ldAmount').value||0); if(!(amount>0)) return;
+  DATA.ledger.entries.unshift({id:uid(),type:ldType,amount,category:ldType==='expense'?ldCat:'Income',note:document.getElementById('ldNote').value.trim(),date:todayStr()});
+  document.getElementById('ldAmount').value=''; document.getElementById('ldNote').value='';
+  save('ledger'); renderLedger();
+}
+function deleteLedger(id){DATA.ledger.entries=DATA.ledger.entries.filter(x=>x.id!==id); save('ledger'); renderLedger();}
+function saveBudget(){DATA.ledger.monthlyBudget=Number(document.getElementById('ldBudget').value||0); save('ledger'); renderLedger(); toast('Budget saved');}
+function renderLedger(){
+  const L=DATA.ledger, t=todayStr(), m=monthStr();
+  const sum=(f)=>L.entries.filter(f).reduce((a,e)=>a+e.amount,0);
+  const mExp=sum(e=>e.date.startsWith(m)&&e.type==='expense');
+  document.getElementById('ldTodayIncome').textContent=money(sum(e=>e.date===t&&e.type==='income'));
+  document.getElementById('ldTodayExpense').textContent=money(sum(e=>e.date===t&&e.type==='expense'));
+  document.getElementById('ldMonthIncome').textContent=money(sum(e=>e.date.startsWith(m)&&e.type==='income'));
+  document.getElementById('ldMonthExpense').textContent=money(mExp);
+  document.getElementById('overspendWarn').innerHTML=(L.monthlyBudget&&mExp>L.monthlyBudget)?
+    `<div class="warn-banner">⚠️ You're ${money(mExp-L.monthlyBudget)} over your monthly budget. Time to ease off spending.</div>`:'';
+  document.getElementById('ledgerList').innerHTML=L.entries.length?L.entries.slice(0,40).map(e=>`
+    <div class="list-item"><div class="item-text">
+      <span style="color:${e.type==='income'?'var(--teal)':'var(--berry)'};font-weight:600;">${e.type==='income'?'+':'-'}${money(e.amount)}</span>
+      <span class="tag" style="margin-left:8px;">${escapeHtml(e.category)}</span>${e.note?' · '+escapeHtml(e.note):''}
+      <div class="item-meta">${e.date}</div></div>
+      <button class="icon-btn" onclick="deleteLedger('${e.id}')">✕</button></div>`).join(''):`<div class="empty-hint">No entries yet. Start logging today.</div>`;
+}
+
+/* ---------- Init ---------- */
+function fillInputs(){
+  const S=DATA.savings;
+  document.getElementById('sgTotal').value=S.totalGoal||'';
+  document.getElementById('sgMonthly').value=S.monthlyGoal||'';
+  document.getElementById('sgSaved').value=S.saved||'';
+  document.getElementById('ldBudget').value=DATA.ledger.monthlyBudget||'';
+}
+function renderAll(){
+  applyName(); applyTheme();
+  renderPlan();
+  renderIdeaPickers(); renderIdeas();
+  renderReview(); renderNotes(); renderEnglish();
+  renderFitPicker(); renderFitness();
+  renderSavings();
+  renderLdPickers(); renderLedger();
+  fillInputs(); updateVine();
+  window._ready=false; applyCurrency(); window._ready=true;
+}
+const ENTER_MAP={planInput:()=>addTodo(),jotInput:()=>addJot(),shopInput:()=>addShop(),speakInput:()=>addSpeak(),taskInput:()=>addTask(),dietInput:()=>addDiet(),
+  wordInput:()=>document.getElementById('wordMeaning').focus(),wordMeaning:()=>addWord(),subName:()=>document.getElementById('subGoal').focus(),subGoal:()=>addSubGoal(),
+  ldAmount:()=>addLedger(),ldNote:()=>addLedger(),minInput:()=>addMinutes()};
+Object.keys(ENTER_MAP).forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',(e)=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); ENTER_MAP[id](); } });
+});
+async function init(){
+  await loadAll();
+  renderAll();
+  if(BLOCKED.size) toast('Some saved data could not be read, so saving is paused. Please reload.');
+  else if(Store.mode==='memory') toast('Storage is unavailable here, so data will not be kept after you close this page.');
+}
+init();
+</script>
+</body>
+</html>
